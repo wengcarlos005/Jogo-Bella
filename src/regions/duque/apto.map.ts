@@ -359,7 +359,7 @@ const scripts: Record<string, Script> = {
 
   // Cozinha
   async armario(ctx) {
-    if (objActive('sache') || (objDone('achar-meli') && objActive('potinho') && !ctx.has('sache'))) {
+    if (objActive('sache') || (objActive('potinho') && !ctx.has('sache'))) {
       await ctx.say('bella', 'Pratos, copos, panelas e... uma gaveta inteira de sachê. Prioridades.');
       await ctx.give('sache');
       ctx.objective(Q, 'sache');
@@ -379,11 +379,14 @@ const scripts: Record<string, Script> = {
       ctx.sfx('pickup');
       await ctx.say('bella', 'Ó o sachêêê... Meli, Meli, Meli! (tchc-tchc-tchc)');
       // lá no quarto, a Meli escuta o barulho do sachê...
-      if (!ctx.flag('dq-meli-vista')) {
+      // ela pode ainda não ter sido achada (a Bella foi direto no sachê): o barulho já faz ela aparecer
+      if (!ctx.flag('dq-meli-vista') || !ctx.flag('dq-meli-achando')) {
         ctx.setFlag('dq-meli-vista');
+        ctx.setFlag('dq-meli-achando');
         ctx.refresh();
         ctx.place('meli', P.torre.x, P.torre.y, 'down');
       }
+      if (!objDone('achar-meli')) ctx.objective(Q, 'achar-meli');
       await ctx.focus(17.2, 7.2, 1.3, 700);
       ctx.pose('meli', null);
       ctx.face('meli', 'down');
